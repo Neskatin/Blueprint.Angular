@@ -2,7 +2,7 @@
 # Workflow: deployment.yml
 #
 # Purpose:
-#   Deployment workflow for Blueprint.Dotnet.
+#   Deployment workflow for Blueprint.Angular.
 #
 # Supports:
 #   - GitHub-hosted runners
@@ -10,7 +10,7 @@
 #
 # Features:
 #   - Semantic versioning via GitVersion
-#   - NuGet package publishing to GitHub Packages
+#   - npm package publishing to GitHub Packages
 #   - Repository tagging (v<version> and latest)
 #
 # Triggers:
@@ -28,11 +28,11 @@ on:
     branches:
       - main
     paths:
-      - src/**
-      - Directory.Build.props
-      - Directory.Packages.props
-      - global.json
-      - README.md
+      - projects/**
+      - angular.json
+      - package.json
+      - pnpm-lock.yaml
+      - tsconfig.json
       - LICENSE
   workflow_dispatch:
 
@@ -61,52 +61,60 @@ jobs:
 
   # ============================================================
   # Deployment Build
-  # Builds and uploads the NuGet packages.
+  # Builds and uploads the npm packages.
   # No lint/test — relies on PR validation having passed.
   # ============================================================
   build:
     name: "Deployment: Build"
     needs: version
-    uses: Neskatin/Workflows/.github/workflows/build-dotnet.yml@v1.0.1
+    uses: Neskatin/Workflows/.github/workflows/build-javascript.yml@v1.0.1
     with:
       rootDirectory: .
       lint: false
       test: false
-      testRunner: mtp
-      nugetLockFile: true
-      nugetAuditEnabled: false
+      npmAuditEnabled: false
       publishTargets: >-
         [
-          {"projects": "src/**/*.csproj", "mode": "nuget", "includeSymbols": true}
+          {"mode": "npm", "outputPath": "dist/blueprint-lib"}
         ]
       publishArtifacts: true
       version: ${{ needs.version.outputs.json }}
       artifactSuffix: _deployment
+    secrets:
+      # Optional: only needed for packages of other GitHub accounts
+      packagesToken: ${{ secrets.PACKAGES_TOKEN }}
 
+  # library:start
   # ============================================================
-  # Publish NuGet
-  # Publishes the NuGet packages to GitHub Packages.
+  # Publish npm
+  # Publishes the npm packages to GitHub Packages. The scope must be
+  # the owner of the repository. To publish to another owner, set the
+  # secret PACKAGES_TOKEN (classic PAT with write:packages).
   # ============================================================
-  publish_nuget:
-    name: "Publish: NuGet"
+  publish_npm:
+    name: "Publish: npm"
     needs: build
     permissions:
       contents: read
       packages: write
-    uses: Neskatin/Workflows/.github/workflows/publish-nuget-github.yml@v1.0.1
+    uses: Neskatin/Workflows/.github/workflows/publish-npm-github.yml@v1.0.1
     with:
-      artifactName: nuget-packages_deployment
-      skipDuplicate: true
-      dotnetVersion: ${{ needs.build.outputs.dotnetVersion }}
-      environment: Blueprint.Dotnet
+      artifactName: npm-packages_deployment
+      scope: "@neskatin"
+      packageManager: pnpm
+      nodeVersion: ${{ needs.build.outputs.nodeVersion }}
+      environment: Blueprint.Angular
+    secrets:
+      token: ${{ secrets.PACKAGES_TOKEN }}
 
+  # library:end
   # ============================================================
   # Tag Repository
   # Tags the released commit with v<version> and moves 'latest'.
   # ============================================================
   tag_repository:
     name: "Tag Repository"
-    needs: [version, publish_nuget]
+    needs: [version, publish_npm]
     permissions:
       contents: write
     uses: Neskatin/Workflows/.github/workflows/deploy-tag-repository.yml@v1.0.1
@@ -117,4 +125,4 @@ jobs:
           {"customTag": "latest", "annotated": true, "force": true}
         ]
       version: ${{ needs.version.outputs.json }}
-      environment: Blueprint.Dotnet
+      environment: Blueprint.Angular

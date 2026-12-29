@@ -2,7 +2,7 @@
 # Workflow: pr.yml
 #
 # Purpose:
-#   Pull request validation for Blueprint.Dotnet.
+#   Pull request validation for Blueprint.Angular.
 #
 # Supports:
 #   - GitHub-hosted runners
@@ -55,18 +55,19 @@ jobs:
   build:
     name: "PR: Build"
     needs: version
-    uses: Neskatin/Workflows/.github/workflows/build-dotnet.yml@v1.0.1
+    uses: Neskatin/Workflows/.github/workflows/build-javascript.yml@v1.0.1
     with:
       rootDirectory: .
       lint: true
       test: true
-      testRunner: mtp
-      nugetLockFile: true
-      nugetAuditEnabled: false
+      npmAuditEnabled: false
       publishTargets: >-
         [
-          {"projects": "src/**/*.csproj", "mode": "nuget", "includeSymbols": true}
+          {"mode": "npm", "outputPath": "dist/blueprint-lib"}
         ]
       publishArtifacts: false
       version: ${{ needs.version.outputs.json }}
       artifactSuffix: _pr
+    secrets:
+      # Optional: only needed for packages of other GitHub accounts
+      packagesToken: ${{ secrets.PACKAGES_TOKEN }}

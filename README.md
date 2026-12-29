@@ -1,38 +1,39 @@
-# Blueprint.Dotnet
+# Blueprint.Angular
 
-[![PR Validation](https://github.com/Neskatin/Blueprint.Dotnet/actions/workflows/pr.yml/badge.svg)](https://github.com/Neskatin/Blueprint.Dotnet/actions/workflows/pr.yml)
-[![Nightly](https://github.com/Neskatin/Blueprint.Dotnet/actions/workflows/nightly.yml/badge.svg)](https://github.com/Neskatin/Blueprint.Dotnet/actions/workflows/nightly.yml)
-[![Deployment](https://github.com/Neskatin/Blueprint.Dotnet/actions/workflows/deployment.yml/badge.svg)](https://github.com/Neskatin/Blueprint.Dotnet/actions/workflows/deployment.yml)
+[![PR Validation](https://github.com/Neskatin/Blueprint.Angular/actions/workflows/pr.yml/badge.svg)](https://github.com/Neskatin/Blueprint.Angular/actions/workflows/pr.yml)
+[![Nightly](https://github.com/Neskatin/Blueprint.Angular/actions/workflows/nightly.yml/badge.svg)](https://github.com/Neskatin/Blueprint.Angular/actions/workflows/nightly.yml)
+[![Deployment](https://github.com/Neskatin/Blueprint.Angular/actions/workflows/deployment.yml/badge.svg)](https://github.com/Neskatin/Blueprint.Angular/actions/workflows/deployment.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Blueprint/Boilerplate for .NET projects.
+Blueprint/Boilerplate for Angular projects.
 
 <!-- blueprint:start -->
 ## Using this template
 
-This repository is a GitHub template. It gives a new .NET repository a ready-made
+This repository is a GitHub template. It gives a new Angular repository a ready-made
 build setup, CI/CD pipelines, dependency updates, license checks, and AI agent
 instructions, so you can start writing code right away.
 
 ### What's included
 
-| Area                 | What you get                                                                                                   |
-|----------------------|----------------------------------------------------------------------------------------------------------------|
-| Build                | .NET 11 SDK pinned in `global.json`, shared `Directory.Build.props`, nullable enabled, warnings as errors      |
-| Packages             | Central package management, transitive pinning, lock files (locked restore in CI)                              |
-| NuGet sources        | `NuGet.config` with nuget.org and GitHub Packages, scoped via package source mapping                           |
-| Tests                | xUnit v3 on Microsoft.Testing.Platform, code coverage and TRX reports preconfigured for everything in `tests/` |
-| Code style           | Extensive `.editorconfig`, enforced with `dotnet format`                                                       |
-| Versioning           | GitVersion (ContinuousDelivery) with `+semver:` commit message bumps                                           |
-| CI/CD                | PR validation, nightly validation with NuGet Audit, deployment to GitHub Packages with repository tags         |
-| Dependency updates   | Renovate configuration for NuGet packages, the .NET SDK, and .NET tools                                        |
-| License compliance   | `nuget-license` with an allow-list of licenses                                                                 |
-| AI agents            | `AGENTS.md` with coding, testing, and architecture rules, referenced by `CLAUDE.md` and `GEMINI.md`            |
-| Developer experience | `Makefile` with shortcuts, issue templates, PR template, changelog                                             |
+| Area                 | What you get                                                                                              |
+|----------------------|-----------------------------------------------------------------------------------------------------------|
+| Workspace            | Angular 22 workspace for one or many projects, with a publishable library and an app that uses it         |
+| Styling              | Angular Material theme in SCSS, Tailwind CSS 4 using the Material colors                                  |
+| Packages             | pnpm with a locked version and frozen lockfile in CI, Node.js version in `.nvmrc`                         |
+| Package feeds        | `.npmrc` with npmjs.org and GitHub Packages for `@secure-hive` and `@neskatin`                            |
+| Tests                | Vitest with coverage and JUnit reports                                                                    |
+| Code style           | Oxfmt and Oxlint, ESLint only for Angular, template, and accessibility rules                              |
+| Versioning           | GitVersion (ContinuousDelivery) with `+semver:` commit message bumps                                      |
+| CI/CD                | PR validation, nightly validation with audit, deployment to GitHub Packages with repository tags          |
+| Dependency updates   | Renovate configuration for npm packages, Node.js, and pnpm                                                |
+| License compliance   | License check of all production packages against an allow-list                                             |
+| AI agents            | `AGENTS.md` with Angular rules, referenced by `CLAUDE.md` and `GEMINI.md`                                 |
+| Developer experience | `Makefile` with shortcuts, issue templates, PR template, changelog                                        |
 
 ### Create a new project
 
-1. Click **Use this template** on [GitHub](https://github.com/Neskatin/Blueprint.Dotnet) and create your repository.
+1. Click **Use this template** on [GitHub](https://github.com/Neskatin/Blueprint.Angular) and create your repository.
 2. Clone the new repository, create a branch, and run the setup script from its root:
 
    ```bash
@@ -40,11 +41,15 @@ instructions, so you can start writing code right away.
    ./setup.sh
    ```
 
-   The script asks for a few values and suggests defaults from the folder name,
-   the git remote, and `Directory.Build.props`. To run it without prompts:
+   The script asks for a few values and suggests defaults from the git remote
+   and the folder name. To run it without prompts:
 
    ```bash
+   # Library with a demo app: projects/my-project, projects/my-project-demo
    ./setup.sh --name My.Project --description "My project" --yes
+
+   # Application only: projects/my-app
+   ./setup.sh --name My.App --type app --yes
    ```
 
    Run `./setup.sh --help` for all options. Execute the script, do not `source` it.
@@ -53,23 +58,25 @@ instructions, so you can start writing code right away.
 
    ```bash
    git status && git diff
-   git add -A && git commit -m "Initialize My.Project from Blueprint.Dotnet" && git push -u origin HEAD
+   git add -A && git commit -m "Initialize My.Project from Blueprint.Angular" && git push -u origin HEAD
    ```
 
 ### What `setup.sh` does
 
-- Replaces the template name, repository URL, and description in all files
-- Renames `Blueprint.Dotnet.slnx` to `<ProjectName>.slnx`
-- Points the GitHub Packages NuGet source to the owner of your repository
-- Updates authors, company, and the license year
+- Keeps the library and the demo app (`--type library`), or only the app (`--type app`)
+- Replaces the template name, package name, repository URL, and description in all files
+- Renames the Angular projects, their classes, and selectors
+- Adds the npm scope of your repository owner to `.npmrc`
+- Updates the author and the license year
 - Enables the GitHub workflows by renaming `.github/workflows/*.yml.disabled` to `*.yml`
   (GitHub ignores the disabled files, so nothing runs before setup)
 - Removes this section from the README
+- Installs the dependencies and formats the result
 - Optionally, with the GitHub CLI (`gh`): creates the GitHub environment for
   publishing and sets the default GitHub Actions token to read-only
 - Deletes itself (keep it with `--keep-script`)
 
-Requirements: `bash`, `perl`, and `git`. `gh` (authenticated) and `jq` are optional.
+Requirements: `bash`, `perl`, `git`, Node.js, and pnpm. `gh` (authenticated) and `jq` are optional.
 
 ### After setup
 
@@ -77,103 +84,123 @@ Requirements: `bash`, `perl`, and `git`. `gh` (authenticated) and `jq` are optio
 - Add the Renovate secret `GITHUB_PACKAGES_TOKEN` (classic PAT with `read:packages`)
   in the [Mend developer portal](https://developer.mend.io).
 - Protect `main` and require the **PR Validation** checks.
-- Add your first projects (see [Project structure](#project-structure)).
 <!-- blueprint:end -->
 
 ## Prerequisites
 
-- [.NET SDK 11](https://dotnet.microsoft.com/download) (the exact version is pinned in `global.json`)
+- [Node.js](https://nodejs.org) in the version from `.nvmrc` (`nvm install`)
+- [pnpm](https://pnpm.io) through Corepack (`corepack enable`), the version is pinned in `package.json`
 - `make` (optional, for the shortcuts below)
 
 ## Getting started
 
 ```bash
-make restore   # restore local tools and NuGet packages
-make build     # build the solution
+make restore   # install the dependencies
+make start     # start the dev server on http://localhost:4200
 make test      # run all tests
 ```
 
 Before you open a pull request, run all checks at once:
 
 ```bash
-make check     # restore, build, test, lint, license
+make check     # restore, lint, license, i18n, build, test
 ```
 
 ### Make targets
 
-| Target          | Description                                                  |
-|-----------------|--------------------------------------------------------------|
-| `make help`     | List all targets                                             |
-| `make restore`  | Restore local dotnet tools and NuGet packages                |
-| `make build`    | Build the solution                                           |
-| `make test`     | Run all tests                                                |
-| `make coverage` | Run tests with code coverage and create an HTML report       |
-| `make format`   | Apply code formatting                                        |
-| `make lint`     | Check code formatting without changing files                 |
-| `make license`  | Check the licenses of all NuGet packages                     |
-| `make outdated` | List outdated NuGet packages                                 |
-| `make version`  | Show the version calculated by GitVersion                    |
-| `make clean`    | Remove build output and test results                         |
-| `make check`    | Run all pre-PR checks                                        |
+| Target          | Without `make`                   | Description                                             |
+|-----------------|----------------------------------|---------------------------------------------------------|
+| `make help`     |                                  | List all targets                                        |
+| `make restore`  | `pnpm install --frozen-lockfile` | Install the locked dependencies                         |
+| `make start`    | `pnpm start`                     | Start the dev server                                    |
+| `make build`    | `pnpm build`                     | Build all projects, libraries first                     |
+| `make test`     | `pnpm test`                      | Run all tests with coverage (HTML report in `coverage`) |
+| `make format`   | `pnpm format`                    | Apply code formatting                                   |
+| `make lint`     | `pnpm lint`                      | Check formatting, code, templates, and accessibility    |
+| `make lint-fix` | `pnpm lint:fix`                  | Fix lint and formatting problems                        |
+| `make license`  | `pnpm license`                   | Check the licenses of all production packages           |
+| `make i18n`     | `pnpm i18n`                      | Check that translations are complete                    |
+| `make audit`    | `pnpm audit:prod`                | Check production packages for known vulnerabilities     |
+| `make outdated` | `pnpm outdated`                  | List outdated packages                                  |
+| `make version`  |                                  | Show the version from GitVersion (needs the .NET SDK)   |
+| `make clean`    |                                  | Remove build output, caches, and test results           |
+| `make check`    |                                  | Run all pre-PR checks                                   |
 
-Use `CONFIGURATION=Release` to build in release mode, e.g. `make build CONFIGURATION=Release`.
-
-Without `make`, use the `dotnet` CLI directly:
-
-```bash
-dotnet tool restore
-dotnet build
-dotnet test
-dotnet format
-```
+`make start`, `make build`, and `make test` accept a project, e.g. `make test PROJECT=blueprint-app`.
+Use `pnpm test:watch <project>` to run tests in watch mode.
 
 ### Private GitHub Packages
 
-Packages matching `SecureHive.*` are restored from GitHub Packages. CI authenticates
-this source automatically. Locally, authenticate once with a personal access token
-with the `read:packages` scope:
+`.npmrc` maps npm scopes to GitHub Packages. The registry needs a token even for public
+packages. Authenticate once per machine with a classic personal access token with the
+`read:packages` scope. It is stored in your user configuration, never in the repository:
 
 ```bash
-dotnet nuget update source GitHub -u <github-user> -p <token> --store-password-in-clear-text
+pnpm config set "//npm.pkg.github.com/:_authToken" <token>
 ```
 
-On Windows, you can omit `--store-password-in-clear-text`.
+On GitHub Packages, an npm scope is always the name of the owning user or organization:
+`@secure-hive/*` packages come from the organization `secure-hive`.
 
 ## Project structure
 
 ```text
 .
-├── src/                       # Application and library projects (packed as NuGet packages)
-├── tests/                     # Test projects (xUnit v3, Microsoft.Testing.Platform)
+├── projects/
+│   ├── blueprint-lib/         # Library, published as @neskatin/blueprint-lib
+│   └── blueprint-app/         # Application
+├── tools/                     # Scripts behind the pnpm commands
 ├── .github/                   # Workflows, issue and pull request templates
-├── Directory.Build.props      # Shared build and package settings
-├── Directory.Packages.props   # Central package versions
-├── global.json                # Pinned .NET SDK and test runner
+├── angular.json               # Angular workspace with all projects
+├── .npmrc                     # Package feeds
+├── .nvmrc                     # Node.js version
+├── pnpm-workspace.yaml        # pnpm settings
+├── .oxfmtrc.json              # Formatter
+├── .oxlintrc.json             # Linter for TypeScript and JavaScript
+├── eslint.config.mjs          # Linter for Angular, templates, and accessibility
+├── licenses-allowed.json      # Allowed licenses of production packages
 ├── GitVersion.yml             # Versioning configuration
-├── NuGet.config               # Package sources and source mapping
 ├── renovate.json5             # Dependency update configuration
 └── AGENTS.md                  # Instructions for AI coding agents
 ```
 
-Conventions:
-
-- Put production projects in `src/` and test projects in `tests/`.
-- Name test projects `<Project>.Test` and `<Project>.IntegrationTest`. They get access
-  to `internal` members of `<Project>` automatically.
-- Projects in `tests/` reference xUnit, code coverage, and TRX reporting automatically.
-  Do not add these packages again.
-- Add package versions only to `Directory.Packages.props`, never to a project file.
-- Commit the `packages.lock.json` files. CI restores in locked mode and fails if
-  they are out of date.
-
-Example: add a library and its tests
+### Add projects
 
 ```bash
-dotnet new classlib -o src/My.Library
-dotnet new console -o tests/My.Library.Test
-dotnet sln add src/My.Library tests/My.Library.Test
-dotnet add tests/My.Library.Test reference src/My.Library
+pnpm ng generate application my-app
+pnpm ng generate library my-lib
 ```
+
+`build`, `test`, and `lint` pick up new projects automatically. In addition:
+
+- **Application:** run `pnpm ng generate @angular/material:ng-add --project my-app` for the
+  Material theme. For Tailwind, copy `projects/blueprint-app/src/tailwind.css` into the `src`
+  folder of the app and add it before `styles.scss` to `styles` in `angular.json`.
+- **Library:** set the scoped name in `projects/my-lib/package.json` and in the `paths` of
+  `tsconfig.json`, and point that path to `./projects/my-lib/src/public-api.ts`. To publish it,
+  add a target to the pull request and deployment workflows:
+
+  ```json
+  {"mode": "npm", "outputPath": "dist/my-lib"}
+  ```
+
+### Styling
+
+- `styles.scss` contains the Angular Material theme and global SCSS, `tailwind.css` contains
+  Tailwind. They are separate because Tailwind 4 does not support Sass.
+- Tailwind knows the Material colors, e.g. `bg-primary`, `text-on-surface`, `border-outline`.
+- Use Tailwind for layout and your own elements. Customize Material components with their
+  `mat.*-overrides()` mixins, because Material styles take precedence over Tailwind classes.
+<!-- library:start -->
+- Do not use Tailwind classes in the library, consumers would have to configure Tailwind for
+  them. Use SCSS with the Material variables (`var(--mat-sys-primary)`).
+<!-- library:end -->
+
+### Translations
+
+`make i18n` checks every project with an `i18n` section in `angular.json` and skips all others.
+To start, run `pnpm ng add @angular/localize`, configure the locales, and keep the source catalog
+`messages.xlf` next to the translations (`pnpm ng extract-i18n --output-path <folder>`).
 
 ## CI/CD
 
@@ -183,12 +210,22 @@ All workflows use the reusable workflows from
 | Workflow                                            | Trigger                                    | What it does                                                         |
 |-----------------------------------------------------|--------------------------------------------|----------------------------------------------------------------------|
 | [PR Validation](.github/workflows/pr.yml.disabled)           | Pull requests to `main`, manual            | Lint, test, build, and pack (no publishing)                          |
-| [Nightly](.github/workflows/nightly.yml.disabled)            | Daily at 02:00 UTC on `main`, manual       | Lint, test, build, and NuGet Audit (fails on high vulnerabilities)   |
-| [Deployment](.github/workflows/deployment.yml.disabled)      | Push to `main` with changes in `src/` etc. | Version, pack, publish to GitHub Packages, tag `v<version>` and `latest` |
+| [Nightly](.github/workflows/nightly.yml.disabled)            | Daily at 02:00 UTC on `main`, manual       | Lint, test, build, and audit (fails on high vulnerabilities)         |
+| [Deployment](.github/workflows/deployment.yml.disabled)      | Push to `main` with changes in `projects/` etc. | Version, build, publish, tag `v<version>` and `latest`          |
 
-Publishing and tagging run in the GitHub Environment `Blueprint.Dotnet`. Add protection
+Publishing and tagging run in the GitHub Environment `Blueprint.Angular`. Add protection
 rules there if releases need an approval.
 
+<!-- library:start -->
+The library is published as `@neskatin/blueprint-lib`. GitHub Packages only accepts the owner of the
+repository as scope. To publish to another owner, add the repository secret `PACKAGES_TOKEN`
+with a classic personal access token with the `write:packages` scope for that owner.
+
+<!-- library:end -->
+<!-- app:start -->
+The application is attached to the deployment run as the artifact `zip_deployment`.
+
+<!-- app:end -->
 ## Versioning
 
 Versions are calculated by [GitVersion](https://gitversion.net) from git history and
@@ -206,21 +243,19 @@ Run `make version` to see the version for the current commit.
 
 ## Dependency updates
 
-[Renovate](https://docs.renovatebot.com) opens pull requests for NuGet packages, the
-.NET SDK in `global.json`, and the tools in `dotnet-tools.json` once a month. Minor
-and patch NuGet updates are grouped, major updates get their own pull request.
-Security updates ignore the schedule. Nothing is merged automatically.
+[Renovate](https://docs.renovatebot.com) opens pull requests for npm packages, Node.js, pnpm, and
+the tools in `dotnet-tools.json` once a month. Minor and patch updates are grouped, major
+updates get their own pull request. For a new Angular major version, run `pnpm ng update` to
+apply the migrations. Security updates ignore the schedule. Nothing is merged automatically.
 
 ## License compliance
 
-`make license` checks all direct and transitive packages against the allowed licenses
-in `nuget-allowed-types.json`. Run it whenever you add or update a package. Use the
-other `nuget-*.json` files to ignore packages or to fix packages with missing or
-wrong license information.
+`make license` checks all direct and transitive production packages against
+`licenses-allowed.json`. It is part of `make check` and the pull request validation.
 
 ## AI coding agents
 
-`AGENTS.md` contains the rules for coding, testing, architecture, and pull requests.
+`AGENTS.md` contains the rules for coding, accessibility, and pull requests.
 `CLAUDE.md` and `GEMINI.md` reference it, so all agents follow the same rules.
 Update `AGENTS.md` when your project's conventions change.
 

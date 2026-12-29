@@ -1,0 +1,11 @@
+# The Angular workspace (angular.json) manages the projects, pnpm only sees the root.
+packages:
+  - '.'
+
+# Install scripts are blocked by default. These packages ship prebuilt binaries
+# and work without them.
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false

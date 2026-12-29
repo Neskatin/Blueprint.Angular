@@ -1,0 +1,28 @@
+// Angular Material theme and global SCSS. Tailwind lives in tailwind.css,
+// because Tailwind 4 does not support Sass.
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  // Follow the light/dark setting of the operating system
+  color-scheme: light dark;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}

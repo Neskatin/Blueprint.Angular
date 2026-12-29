@@ -2,16 +2,16 @@
 // Config: renovate.json5
 //
 // Purpose:
-//   Configures the Mend Renovate GitHub App to keep NuGet,
-//   .NET SDK, and GitHub Actions dependencies up to date
-//   via automated PRs.
+//   Configures the Mend Renovate GitHub App to keep npm,
+//   Node.js, pnpm, and GitHub Actions dependencies up to
+//   date via automated PRs.
 //
 // Features:
-//   - Groups minor/patch NuGet updates into a single PR
-//   - Separates major NuGet bumps for careful review
-//   - Updates .NET SDK (global.json) and .NET tools manifest
+//   - Groups minor/patch npm updates into a single PR
+//   - Groups each major Angular update, separates other majors
+//   - Updates Node.js (.nvmrc), pnpm, and the .NET tools manifest
 //   - Runs monthly (first day of the month, before 04:00 UTC)
-//   - Uses package sources from NuGet.config
+//   - Uses package feeds from .npmrc
 //   - Authenticates GitHub Packages via a Mend app secret
 //
 // Requirements:
@@ -51,17 +51,16 @@
   // Branch naming convention
   "branchPrefix": "renovate/",
 
-  // Renovate reads package sources from NuGet.config.
-  // The GitHub App token cannot read GitHub Packages, so the NuGet feed is
+  // Renovate reads package feeds from .npmrc.
+  // The GitHub App token cannot read GitHub Packages, so the npm feed is
   // authenticated with a secret stored in the Mend developer portal.
   // Never put a plain token into this file.
   "hostRules": [
     {
-      "description": "Authenticate the GitHub Packages NuGet feed",
-      "hostType": "nuget",
-      "matchHost": "https://nuget.pkg.github.com/",
-      "username": "renovate",
-      "password": "{{ secrets.GITHUB_PACKAGES_TOKEN }}"
+      "description": "Authenticate the GitHub Packages npm feed",
+      "hostType": "npm",
+      "matchHost": "https://npm.pkg.github.com/",
+      "token": "{{ secrets.GITHUB_PACKAGES_TOKEN }}"
     }
   ],
 
@@ -77,38 +76,45 @@
   // Package rules
   // --------------------------------------------------------
   "packageRules": [
-    // Raise the minimum for bare PackageVersion values such as "18.5.1".
+    // Raise the minimum of workspace dependencies, keep peer ranges of libraries wide
     {
-      "description": "Bump NuGet package versions",
-      "matchDatasources": ["nuget"],
+      "description": "Bump npm package versions",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies", "devDependencies"],
       "rangeStrategy": "bump"
     },
 
-    // Group all non-major NuGet updates into one PR
+    // Group all non-major npm updates into one PR
     {
-      "description": "Group minor and patch NuGet updates",
-      "matchCategories": ["dotnet"],
+      "description": "Group minor and patch npm updates",
+      "matchManagers": ["npm"],
       "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "nuget-minor-patch",
-      "automerge": false
+      "groupName": "npm-minor-patch"
     },
 
-    // Major NuGet bumps get their own PR for careful review
+    // Angular packages must be updated together. Run `pnpm ng update` on that
+    // branch to apply the migrations.
     {
-      "description": "Separate major NuGet updates",
-      "matchCategories": ["dotnet"],
+      "description": "Group major Angular updates",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@angular/**", "angular-eslint"],
       "matchUpdateTypes": ["major"],
-      "automerge": false
+      "groupName": "angular-major"
     },
 
-    // Update the .NET SDK in global.json
+    // Angular supports one TypeScript version range per release. Raise this
+    // limit together with Angular (peerDependencies of @angular/compiler-cli).
     {
-      "description": "Update .NET SDK version in global.json",
-      "matchCategories": ["dotnet"],
-      "matchFileNames": ["**/global.json"],
-      "groupName": null,
-      "automerge": false,
-      "separateMinorPatch": true
+      "description": "Keep TypeScript in the range supported by Angular",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1"
+    },
+
+    // eslint-plugin-oxlint must match the Oxlint version
+    {
+      "description": "Update Oxlint and its ESLint plugin together",
+      "matchPackageNames": ["oxlint", "eslint-plugin-oxlint"],
+      "groupName": "oxlint"
     },
 
     // Update the .NET Tools manifest
@@ -129,7 +135,7 @@
 
   // Create security PRs from GitHub Dependabot alerts (requires the alerts to be
   // enabled and a token that can read them). The nightly workflow additionally
-  // runs NuGet Audit for vulnerability detection.
+  // runs pnpm audit for vulnerability detection.
   "vulnerabilityAlerts": {
     "labels": ["security"]
   }

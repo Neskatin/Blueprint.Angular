@@ -77,6 +77,8 @@ nCrunchTemp_*
 **/node_modules/
 **/dist/
 **/.angular/
+**/out-tsc/
+**/junit*.xml
 **/.cache/
 **/coverage/
 **/.eslintcache
@@ -92,6 +94,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+.pnpm-store/
 
 # ==========================================
 # Web output folders

@@ -2,6 +2,18 @@
 
 You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices.
 
+## Project
+
+- Angular workspace managed with pnpm. All projects are in `projects/`, never use npm or yarn.
+<!-- library:start -->
+- `projects/blueprint-lib` is the published library. Export its public API in `src/public-api.ts` and declare Angular packages as `peerDependencies`.
+- `projects/blueprint-app` is the app to develop and demonstrate the library. It is not published.
+- Do NOT use Tailwind classes in the library, use SCSS with Material variables such as `var(--mat-sys-primary)`
+<!-- library:end -->
+- Use Angular Material for components and Tailwind for layout. Tailwind goes into `.css` files, everything else is SCSS.
+- Oxfmt formats, Oxlint lints TypeScript, and ESLint covers Angular and templates. Run `pnpm lint:fix` after changes.
+- Write tests with Vitest in `*.spec.ts` files next to the code
+
 ## TypeScript Best Practices
 
 - Use strict type checking

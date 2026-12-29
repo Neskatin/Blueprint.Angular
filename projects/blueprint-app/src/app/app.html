@@ -1,0 +1,13 @@
+<mat-toolbar>
+  <h1>{{ title() }}</h1>
+</mat-toolbar>
+
+<main class="mx-auto flex max-w-3xl flex-col items-start gap-4 p-6">
+  <!-- library:start -->
+  <lib-blueprint-lib name="blueprint-app" />
+  <!-- library:end -->
+  <p class="text-on-surface-variant" aria-live="polite">Clicked {{ count() }} times</p>
+  <button matButton="filled" type="button" (click)="increment()">Click me</button>
+
+  <router-outlet />
+</main>

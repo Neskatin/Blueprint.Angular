@@ -1,83 +1,72 @@
 # =============================================================================
-# Makefile for Blueprint.Dotnet
+# Makefile for Blueprint.Angular
 #
 # Shortcuts for the common development commands. Run `make` or `make help`
 # to list all targets.
 # =============================================================================
 
-# Auto-detect the solution so the Makefile survives renames (e.g. by setup.sh).
-# Override with `make <target> SOLUTION=Other.slnx` if needed.
-SOLUTION      ?= $(firstword $(wildcard *.slnx))
-CONFIGURATION ?= Debug
-RESULTS_DIR   := TestResults
-COVERAGE_DIR  := $(RESULTS_DIR)/coverage
+# Limit start, build, and test to one project: `make test PROJECT=blueprint-app`
+PROJECT ?=
 
 .DEFAULT_GOAL := help
 
 .PHONY: help
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*##"; printf "Usage: make \033[36m<target>\033[0m\n\nTargets:\n"} \
-		/^[a-zA-Z_-]+:.*##/ { printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
-
-.PHONY: tools
-tools: ## Restore local dotnet tools
-	dotnet tool restore
+		/^[a-zA-Z0-9_-]+:.*##/ { printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 .PHONY: restore
-restore: tools ## Restore tools and NuGet packages
-	dotnet restore $(SOLUTION)
+restore: ## Install the locked dependencies
+	pnpm install --frozen-lockfile
+
+.PHONY: start
+start: ## Start the dev server
+	pnpm start $(PROJECT)
 
 .PHONY: build
-build: ## Build the solution
-	dotnet build $(SOLUTION) --configuration $(CONFIGURATION)
+build: ## Build all projects, libraries first
+	pnpm run build $(PROJECT)
 
 .PHONY: test
-test: ## Run all tests
-	dotnet test --solution $(SOLUTION) --configuration $(CONFIGURATION)
-
-.PHONY: coverage
-coverage: tools ## Run tests with code coverage and generate an HTML report
-	rm -rf $(RESULTS_DIR)
-	dotnet test --solution $(SOLUTION) --configuration $(CONFIGURATION) \
-		--results-directory $(abspath $(RESULTS_DIR)) \
-		--coverage --coverage-output-format cobertura
-	dotnet tool run reportgenerator \
-		-reports:"$(RESULTS_DIR)/**/*.cobertura.xml" \
-		-targetdir:"$(COVERAGE_DIR)" \
-		-reporttypes:"Html;TextSummary"
-	@cat $(COVERAGE_DIR)/Summary.txt
-	@echo "HTML report: $(COVERAGE_DIR)/index.html"
+test: ## Run all tests with code coverage (HTML report in coverage/)
+	pnpm run test $(PROJECT)
 
 .PHONY: format
 format: ## Apply code formatting
-	dotnet format $(SOLUTION)
+	pnpm run format
 
 .PHONY: lint
-lint: ## Verify code formatting without changing files
-	dotnet format $(SOLUTION) --verify-no-changes
+lint: ## Check formatting, code, templates, and accessibility
+	pnpm run lint
+
+.PHONY: lint-fix
+lint-fix: ## Fix lint and formatting problems
+	pnpm run lint:fix
 
 .PHONY: license
-license: tools ## Check NuGet package licenses
-	dotnet tool run nuget-license -i $(SOLUTION) --include-transitive \
-		--allowed-license-types nuget-allowed-types.json \
-		--error-only \
-		--ignored-packages nuget-ignored-packages.json \
-		--licenseurl-to-license-mappings nuget-url-mappings.json \
-		--licensefile-to-license-mappings nuget-file-mappings.json \
-		--override-package-information nuget-package-overrides.json
+license: ## Check the licenses of all production packages
+	pnpm run license
+
+.PHONY: i18n
+i18n: ## Check that translations are complete
+	pnpm run i18n
+
+.PHONY: audit
+audit: ## Check production packages for known vulnerabilities
+	pnpm run audit:prod
 
 .PHONY: outdated
-outdated: ## List outdated NuGet packages
-	dotnet list $(SOLUTION) package --outdated
+outdated: ## List outdated packages
+	pnpm outdated
 
 .PHONY: version
-version: tools ## Show the GitVersion-calculated version
+version: ## Show the GitVersion-calculated version
+	dotnet tool restore
 	dotnet tool run dotnet-gitversion -- --show-variable SemVer
 
 .PHONY: clean
-clean: ## Clean build output and test results
-	dotnet clean $(SOLUTION) --configuration $(CONFIGURATION)
-	rm -rf $(RESULTS_DIR)
+clean: ## Remove build output, caches, and test results
+	rm -rf dist coverage out-tsc .angular junit*.xml
 
 .PHONY: check
-check: restore build test lint license ## Run all pre-PR checks (build, test, lint, license)
+check: restore lint license i18n build test ## Run all pre-PR checks
