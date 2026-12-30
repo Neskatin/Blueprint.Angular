@@ -66,6 +66,14 @@
       "root": "projects/blueprint-app",
       "sourceRoot": "projects/blueprint-app/src",
       "prefix": "app",
+      "i18n": {
+        "sourceLocale": "en",
+        "locales": {
+          "de": "projects/blueprint-app/src/locale/messages.de.xlf",
+          "fr": "projects/blueprint-app/src/locale/messages.fr.xlf",
+          "it": "projects/blueprint-app/src/locale/messages.it.xlf"
+        }
+      },
       "architect": {
         "build": {
           "builder": "@angular/build:application",
@@ -79,10 +87,13 @@
                 "input": "projects/blueprint-app/public"
               }
             ],
-            "styles": ["projects/blueprint-app/src/tailwind.css", "projects/blueprint-app/src/styles.scss"]
+            "styles": ["projects/blueprint-app/src/tailwind.css", "projects/blueprint-app/src/styles.scss"],
+            "polyfills": ["@angular/localize/init"]
           },
           "configurations": {
             "production": {
+              "localize": true,
+              "i18nMissingTranslation": "error",
               "budgets": [
                 {
                   "type": "initial",
@@ -101,6 +112,15 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "de": {
+              "localize": ["de"]
+            },
+            "fr": {
+              "localize": ["fr"]
+            },
+            "it": {
+              "localize": ["it"]
             }
           },
           "defaultConfiguration": "production"
@@ -113,6 +133,15 @@
             },
             "development": {
               "buildTarget": "blueprint-app:build:development"
+            },
+            "de": {
+              "buildTarget": "blueprint-app:build:development,de"
+            },
+            "fr": {
+              "buildTarget": "blueprint-app:build:development,fr"
+            },
+            "it": {
+              "buildTarget": "blueprint-app:build:development,it"
             }
           },
           "defaultConfiguration": "development"

@@ -51,6 +51,10 @@ license: ## Check the licenses of all production packages
 i18n: ## Check that translations are complete
 	pnpm run i18n
 
+.PHONY: i18n-extract
+i18n-extract: ## Update the source catalog messages.xlf from the code
+	pnpm run i18n:extract
+
 .PHONY: audit
 audit: ## Check production packages for known vulnerabilities
 	pnpm run audit:prod

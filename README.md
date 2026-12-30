@@ -120,6 +120,7 @@ make check     # restore, lint, license, i18n, build, test
 | `make lint-fix` | `pnpm lint:fix`                  | Fix lint and formatting problems                        |
 | `make license`  | `pnpm license`                   | Check the licenses of all production packages           |
 | `make i18n`     | `pnpm i18n`                      | Check that translations are complete                    |
+| `make i18n-extract` | `pnpm i18n:extract`          | Update the source catalog `messages.xlf` from the code  |
 | `make audit`    | `pnpm audit:prod`                | Check production packages for known vulnerabilities     |
 | `make outdated` | `pnpm outdated`                  | List outdated packages                                  |
 | `make version`  |                                  | Show the version from GitVersion (needs the .NET SDK)   |
@@ -197,9 +198,28 @@ pnpm ng generate library my-lib
 
 ### Translations
 
-`make i18n` checks every project with an `i18n` section in `angular.json` and skips all others.
-To start, run `pnpm ng add @angular/localize`, configure the locales, and keep the source catalog
-`messages.xlf` next to the translations (`pnpm ng extract-i18n --output-path <folder>`).
+The app uses the built-in Angular translations with English as source language and German,
+French, and Italian as translations. The catalogs are in `projects/blueprint-app/src/locale`.
+
+1. Mark texts with `i18n` in templates (`i18n-aria-label` for attributes) and with `$localize`
+   in TypeScript.
+2. Run `make i18n-extract` to update `messages.xlf`.
+3. Copy new messages to every `messages.<locale>.xlf` and add a `<target>`. `make i18n` lists missing,
+   untranslated, and stale messages.
+
+`pnpm start --configuration=de` starts the dev server in German (or `fr`, `it`), it serves one
+language at a time.
+The production build creates one app per language in `dist/blueprint-app/browser/<locale>`. The
+web server must redirect `/` to a language and fall back to the `index.html` of that language.
+
+To add a language, add its catalog to `i18n.locales` in `angular.json`, and a `build` and `serve`
+configuration like `de` for the dev server. `make i18n` checks every
+project with an `i18n` section and skips all others.
+<!-- library:start -->
+
+The app extracts and translates the texts of the library as well. Apps that use the published
+library need `@angular/localize` and have to translate its texts in their own catalogs.
+<!-- library:end -->
 
 ## CI/CD
 

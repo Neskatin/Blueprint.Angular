@@ -326,6 +326,9 @@ writeFileSync('angular.json', `${JSON.stringify(workspace, null, 2)}\n`);
 JS
   perl -0777 -pi -e 's|^\s*// Libraries resolve[^\n]*\n\s*"paths": \{[^}]*\},?\n||m; s|^\s*\{ "path": "\./projects/blueprint-lib/[^\n]*\n||mg' tsconfig.json
   perl -ni -e 'print unless m{── blueprint-lib/}' README.md
+  # Remove the texts of the library from the translation catalogs
+  perl -0777 -pi -e 's|^\s*<trans-unit\b(?:(?!</trans-unit>).)*projects/blueprint-lib/.*?</trans-unit>\n||gms' \
+    "projects/${TEMPLATE_APP}"/src/locale/*.xlf
   # Publish the application as a zip artifact instead of an npm package
   replace_literal "{\"mode\": \"npm\", \"outputPath\": \"dist/${TEMPLATE_LIB}\"}" \
     "{\"mode\": \"zip\", \"outputPath\": \"dist/${TEMPLATE_APP}\"}" .github/workflows/*.yml
