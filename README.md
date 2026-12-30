@@ -21,7 +21,7 @@ instructions, so you can start writing code right away.
 | Workspace            | Angular 22 workspace for one or many projects, with a publishable library and an app that uses it         |
 | Styling              | Angular Material theme in SCSS, Tailwind CSS 4 using the Material colors                                  |
 | Packages             | pnpm with a locked version and frozen lockfile in CI, Node.js version in `.nvmrc`                         |
-| Package feeds        | `.npmrc` with npmjs.org and GitHub Packages for `@secure-hive` and `@neskatin`                            |
+| Package feeds        | `.npmrc` with npmjs.org and GitHub Packages for `@neskatin`                                            |
 | Tests                | Vitest with coverage and JUnit reports                                                                    |
 | Code style           | Oxfmt and Oxlint, ESLint only for Angular, template, and accessibility rules                              |
 | Versioning           | GitVersion (ContinuousDelivery) with `+semver:` commit message bumps                                      |
@@ -66,7 +66,7 @@ instructions, so you can start writing code right away.
 - Keeps the library and the demo app (`--type library`), or only the app (`--type app`)
 - Replaces the template name, package name, repository URL, and description in all files
 - Renames the Angular projects, their classes, and selectors
-- Adds the npm scope of your repository owner to `.npmrc`
+- Sets the npm scope of the package (default: `@neskatin`)
 - Updates the author and the license year
 - Enables the GitHub workflows by renaming `.github/workflows/*.yml.disabled` to `*.yml`
   (GitHub ignores the disabled files, so nothing runs before setup)
@@ -139,9 +139,6 @@ packages. Authenticate once per machine with a classic personal access token wit
 pnpm config set "//npm.pkg.github.com/:_authToken" <token>
 ```
 
-On GitHub Packages, an npm scope is always the name of the owning user or organization:
-`@secure-hive/*` packages come from the organization `secure-hive`.
-
 ## Project structure
 
 ```text
@@ -210,16 +207,14 @@ All workflows use the reusable workflows from
 | Workflow                                            | Trigger                                    | What it does                                                         |
 |-----------------------------------------------------|--------------------------------------------|----------------------------------------------------------------------|
 | [PR Validation](.github/workflows/pr.yml.disabled)           | Pull requests to `main`, manual            | Lint, test, build, and pack (no publishing)                          |
-| [Nightly](.github/workflows/nightly.yml.disabled)            | Daily at 02:00 UTC on `main`, manual       | Lint, test, build, and audit (fails on high vulnerabilities)         |
+| [Nightly](.github/workflows/nightly.yml.disabled)            | Daily at 02:00 UTC on `main`, manual       | Lint, test, build, and audit (reports high vulnerabilities)          |
 | [Deployment](.github/workflows/deployment.yml.disabled)      | Push to `main` with changes in `projects/` etc. | Version, build, publish, tag `v<version>` and `latest`          |
 
 Publishing and tagging run in the GitHub Environment `Blueprint.Angular`. Add protection
 rules there if releases need an approval.
 
 <!-- library:start -->
-The library is published as `@neskatin/blueprint-lib`. GitHub Packages only accepts the owner of the
-repository as scope. To publish to another owner, add the repository secret `PACKAGES_TOKEN`
-with a classic personal access token with the `write:packages` scope for that owner.
+The library is published as `@neskatin/blueprint-lib`.
 
 <!-- library:end -->
 <!-- app:start -->

@@ -17,7 +17,7 @@
 #   - Manual: workflow_dispatch
 #
 # Templates:
-#   - Neskatin/Workflows@v1.0.1
+#   - Neskatin/Workflows@v1.0.2
 # =============================================================================
 
 name: PR Validation
@@ -43,7 +43,7 @@ jobs:
   # ============================================================
   version:
     name: "PR: Version"
-    uses: Neskatin/Workflows/.github/workflows/build-version.yml@v1.0.1
+    uses: Neskatin/Workflows/.github/workflows/build-version.yml@v1.0.2
     with:
       rootDirectory: .
 
@@ -55,12 +55,12 @@ jobs:
   build:
     name: "PR: Build"
     needs: version
-    uses: Neskatin/Workflows/.github/workflows/build-javascript.yml@v1.0.1
+    uses: Neskatin/Workflows/.github/workflows/build-javascript.yml@v1.0.2
     with:
       rootDirectory: .
       lint: true
       test: true
-      npmAuditEnabled: false
+      auditEnabled: false
       publishTargets: >-
         [
           {"mode": "npm", "outputPath": "dist/blueprint-lib"}

@@ -18,7 +18,7 @@
 #     or manual run on main
 #
 # Templates:
-#   - Neskatin/Workflows@v1.0.1
+#   - Neskatin/Workflows@v1.0.2
 # =============================================================================
 
 name: Deployment
@@ -53,7 +53,7 @@ jobs:
   version:
     name: "Deployment: Version"
     if: github.ref == 'refs/heads/main'
-    uses: Neskatin/Workflows/.github/workflows/build-version.yml@v1.0.1
+    uses: Neskatin/Workflows/.github/workflows/build-version.yml@v1.0.2
     with:
       rootDirectory: .
       versionSource: semver
@@ -67,12 +67,12 @@ jobs:
   build:
     name: "Deployment: Build"
     needs: version
-    uses: Neskatin/Workflows/.github/workflows/build-javascript.yml@v1.0.1
+    uses: Neskatin/Workflows/.github/workflows/build-javascript.yml@v1.0.2
     with:
       rootDirectory: .
       lint: false
       test: false
-      npmAuditEnabled: false
+      auditEnabled: false
       publishTargets: >-
         [
           {"mode": "npm", "outputPath": "dist/blueprint-lib"}
@@ -87,9 +87,7 @@ jobs:
   # library:start
   # ============================================================
   # Publish npm
-  # Publishes the npm packages to GitHub Packages. The scope must be
-  # the owner of the repository. To publish to another owner, set the
-  # secret PACKAGES_TOKEN (classic PAT with write:packages).
+  # Publishes the npm packages to GitHub Packages.
   # ============================================================
   publish_npm:
     name: "Publish: npm"
@@ -97,7 +95,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: Neskatin/Workflows/.github/workflows/publish-npm-github.yml@v1.0.1
+    uses: Neskatin/Workflows/.github/workflows/publish-npm-github.yml@v1.0.2
     with:
       artifactName: npm-packages_deployment
       scope: "@neskatin"
@@ -117,7 +115,7 @@ jobs:
     needs: [version, publish_npm]
     permissions:
       contents: write
-    uses: Neskatin/Workflows/.github/workflows/deploy-tag-repository.yml@v1.0.1
+    uses: Neskatin/Workflows/.github/workflows/deploy-tag-repository.yml@v1.0.2
     with:
       tags: >-
         [

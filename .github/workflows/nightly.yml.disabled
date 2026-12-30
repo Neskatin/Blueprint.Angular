@@ -19,7 +19,7 @@
 #   - Manual: workflow_dispatch
 #
 # Templates:
-#   - Neskatin/Workflows@v1.0.1
+#   - Neskatin/Workflows@v1.0.2
 # =============================================================================
 
 name: Nightly
@@ -40,46 +40,24 @@ concurrency:
 jobs:
   # ============================================================
   # Nightly Validation
-  # Includes lint, tests, and build.
+  # Includes lint, tests, dependency audit, and build.
   # Does not publish packages or deploy artifacts.
   # ============================================================
   validation:
     name: "Nightly: Validation"
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
-    uses: Neskatin/Workflows/.github/workflows/build-javascript.yml@v1.0.1
+    uses: Neskatin/Workflows/.github/workflows/build-javascript.yml@v1.0.2
     with:
       rootDirectory: .
       lint: true
       test: true
-      npmAuditEnabled: false
+      auditEnabled: true
+      auditMode: direct
+      auditFailBuild: false
+      auditLevel: high
       publishTargets: "[]"
       publishArtifacts: false
       artifactSuffix: _nightly
     secrets:
       # Optional: only needed for packages of other GitHub accounts
       packagesToken: ${{ secrets.PACKAGES_TOKEN }}
-
-  # ============================================================
-  # Dependency Audit
-  # Fails on high or critical vulnerabilities in production dependencies.
-  # Runs here because the audit of build-javascript.yml uses npm, which
-  # cannot read pnpm-lock.yaml.
-  # ============================================================
-  audit:
-    name: "Nightly: Audit"
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-
-      - name: Audit production dependencies
-        run: |
-          corepack enable
-          pnpm audit --prod --audit-level high

@@ -10,7 +10,7 @@
 #   - Keeps the library with its demo app (--type library), or only the app (--type app)
 #   - Replaces the template name, package name, repository URL, and description
 #   - Renames the Angular projects
-#   - Adds the npm scope of the repository owner to .npmrc
+#   - Sets the npm scope of the package
 #   - Updates author and license year
 #   - Enables the GitHub workflows (renames *.yml.disabled to *.yml)
 #   - Removes the blueprint section from README.md
@@ -76,7 +76,7 @@ Options:
                                app: application only, nothing is published to npm
   -p, --package NAME           Name of the Angular project and npm package without scope
                                (default: project name in kebab-case, My.Project -> my-project)
-  -s, --scope SCOPE            npm scope of the package (default: @<repository owner>)
+  -s, --scope SCOPE            npm scope of the package (default: ${TEMPLATE_SCOPE})
   -u, --url URL                Repository URL (default: git remote origin)
   -d, --description TEXT       Short project description
   -a, --author TEXT            Author (default: ${TEMPLATE_AUTHOR})
@@ -252,13 +252,12 @@ SLUG="${OWNER}/${BASH_REMATCH[2]}"
 [[ "$PACKAGE" =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ ]] || die "Invalid package name '$PACKAGE' (kebab-case, e.g. my-project)."
 
 if [ "$TYPE" = library ]; then
-  # GitHub Packages requires the owner of the repository as scope
-  [ -n "$SCOPE" ] || ask SCOPE "npm scope" "@${OWNER,,}"
+  [ -n "$SCOPE" ] || ask SCOPE "npm scope" "$TEMPLATE_SCOPE"
   SCOPE="@${SCOPE#@}"
   [[ "$SCOPE" =~ ^@[a-z0-9][a-z0-9-]*$ ]] || die "Invalid npm scope '$SCOPE' (lowercase, e.g. @my-owner)."
   APP="${PACKAGE}-demo"
 else
-  SCOPE="@${OWNER,,}"
+  SCOPE="$TEMPLATE_SCOPE"
   APP="$PACKAGE"
 fi
 
@@ -289,9 +288,6 @@ cat <<EOF
 EOF
 ask_yes_no "Apply?" y || die "Aborted. Nothing was changed."
 
-if [ "$TYPE" = library ] && [ "$SCOPE" != "@${OWNER,,}" ]; then
-  warn "Scope ${SCOPE} differs from the owner ${OWNER}. Publishing needs the repository secret PACKAGES_TOKEN (classic PAT with write:packages for ${SCOPE#@})."
-fi
 
 # ------------------------------------------------------------
 # 1. Enable workflows (<name>.yml.disabled -> <name>.yml)
