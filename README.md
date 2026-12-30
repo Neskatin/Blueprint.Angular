@@ -114,7 +114,7 @@ make check     # restore, lint, license, i18n, build, test
 | `make restore`  | `pnpm install --frozen-lockfile` | Install the locked dependencies                         |
 | `make start`    | `pnpm start`                     | Start the dev server                                    |
 | `make build`    | `pnpm build`                     | Build all projects, libraries first                     |
-| `make test`     | `pnpm test`                      | Run all tests with coverage (HTML report in `coverage`) |
+| `make test`     | `pnpm test`                      | Run all tests with coverage (HTML report in `coverage`, JUnit in `test-results`) |
 | `make format`   | `pnpm format`                    | Apply code formatting                                   |
 | `make lint`     | `pnpm lint`                      | Check formatting, code, templates, and accessibility    |
 | `make lint-fix` | `pnpm lint:fix`                  | Fix lint and formatting problems                        |

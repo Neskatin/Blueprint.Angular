@@ -9,7 +9,7 @@ const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
 const targetArgs = {
   build: () => [],
-  // The pipeline collects junit*.xml and coverage/
+  // The pipeline collects **/junit*.xml and coverage/
   test: (project) => [
     '--watch=false',
     '--coverage',
@@ -18,7 +18,7 @@ const targetArgs = {
     '--coverage-reporters=html',
     '--reporters=default',
     '--reporters=junit',
-    `--output-file=junit-${project}.xml`,
+    `--output-file=test-results/junit-${project}.xml`,
   ],
 };
 

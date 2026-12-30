@@ -28,7 +28,7 @@ build: ## Build all projects, libraries first
 	pnpm run build $(PROJECT)
 
 .PHONY: test
-test: ## Run all tests with code coverage (HTML report in coverage/)
+test: ## Run all tests with code coverage (reports in coverage/ and test-results/)
 	pnpm run test $(PROJECT)
 
 .PHONY: format
@@ -66,7 +66,7 @@ version: ## Show the GitVersion-calculated version
 
 .PHONY: clean
 clean: ## Remove build output, caches, and test results
-	rm -rf dist coverage out-tsc .angular junit*.xml
+	rm -rf dist coverage test-results out-tsc .angular
 
 .PHONY: check
 check: restore lint license i18n build test ## Run all pre-PR checks

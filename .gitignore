@@ -79,6 +79,7 @@ nCrunchTemp_*
 **/.angular/
 **/out-tsc/
 **/junit*.xml
+**/test-results/
 **/.cache/
 **/coverage/
 **/.eslintcache

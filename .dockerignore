@@ -68,6 +68,7 @@ _ReSharper*/
 **/.angular/
 **/.cache/
 **/coverage/
+**/test-results/
 **/.eslintcache
 **/.stylelintcache
 **/.parcel-cache/
