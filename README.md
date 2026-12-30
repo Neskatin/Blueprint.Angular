@@ -155,7 +155,9 @@ pnpm config set "//npm.pkg.github.com/:_authToken" <token>
 ├── .oxfmtrc.json              # Formatter
 ├── .oxlintrc.json             # Linter for TypeScript and JavaScript
 ├── eslint.config.mjs          # Linter for Angular, templates, and accessibility
-├── licenses-allowed.json      # Allowed licenses of production packages
+├── npm-allowed-types.json     # Allowed licenses of production packages
+├── npm-ignored-packages.json  # Packages skipped by the license check
+├── npm-package-overrides.json # Corrected license information of packages
 ├── GitVersion.yml             # Versioning configuration
 ├── renovate.json5             # Dependency update configuration
 └── AGENTS.md                  # Instructions for AI coding agents
@@ -246,7 +248,25 @@ apply the migrations. Security updates ignore the schedule. Nothing is merged au
 ## License compliance
 
 `make license` checks all direct and transitive production packages against
-`licenses-allowed.json`. It is part of `make check` and the pull request validation.
+`npm-allowed-types.json`. It is part of `make check` and the pull request validation.
+Expressions such as `(MIT OR GPL-3.0-only)` pass if one of the licenses is allowed, with
+`AND` all of them must be.
+
+Use the other files to ignore packages or to fix missing or wrong license information:
+
+- `npm-ignored-packages.json`: package names, `*` is a wildcard (`@neskatin/*`)
+- `npm-package-overrides.json`: the license of an exact package version
+
+```json
+[
+  {
+    "Id": "some-package",
+    "Version": "1.2.3",
+    "License": "MIT",
+    "LicenseUrl": "https://github.com/owner/some-package/blob/main/LICENSE"
+  }
+]
+```
 
 ## AI coding agents
 
