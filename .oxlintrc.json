@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "env": { "builtin": true, "browser": true },
+  "rules": {
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    "no-console": ["error", { "allow": ["warn", "error"] }],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-definitions": ["error", "interface"],
+    // Angular uses empty decorated classes
+    "typescript/no-extraneous-class": ["error", { "allowWithDecorator": true }],
+    // Style and polyfill imports have no bindings
+    "import/no-unassigned-import": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.spec.ts"],
+      "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "vitest"],
+      "env": { "vitest": true }
+    },
+    {
+      "files": ["tools/**", "*.mjs"],
+      "env": { "node": true },
+      "rules": { "no-console": "off", "no-await-in-loop": "off" }
+    }
+  ],
+  "ignorePatterns": ["dist/", "coverage/", "out-tsc/", ".angular/"]
+}

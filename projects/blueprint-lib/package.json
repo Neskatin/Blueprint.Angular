@@ -1,0 +1,21 @@
+{
+  "name": "@neskatin/blueprint-lib",
+  "version": "0.0.1",
+  "description": "Blueprint/Boilerplate for Angular projects.",
+  "license": "MIT",
+  "author": "Alexander Wissmann",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Neskatin/Blueprint.Angular.git",
+    "directory": "projects/blueprint-lib"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/localize": "^22.3.0"
+  }
+}

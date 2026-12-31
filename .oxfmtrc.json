@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "associations": [{ "files": ["projects/**/*.html"], "excludeFiles": ["**/index.html"], "language": "angular-html" }],
+  "sortImports": true,
+  "sortTailwindcss": { "stylesheet": "./projects/blueprint-app/src/tailwind.css" },
+  "ignorePatterns": ["**/*.md", ".github/", "renovate.json5", "GitVersion.yml", "dotnet-tools.json", "pnpm-lock.yaml"]
+}

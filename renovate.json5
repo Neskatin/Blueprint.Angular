@@ -1,0 +1,142 @@
+// ============================================================
+// Config: renovate.json5
+//
+// Purpose:
+//   Configures the Mend Renovate GitHub App to keep npm,
+//   Node.js, pnpm, and GitHub Actions dependencies up to
+//   date via automated PRs.
+//
+// Features:
+//   - Groups minor/patch npm updates into a single PR
+//   - Groups each major Angular update, separates other majors
+//   - Updates Node.js (.nvmrc), pnpm, and the .NET tools manifest
+//   - Runs monthly (first day of the month, before 04:00 UTC)
+//   - Uses package feeds from .npmrc
+//   - Authenticates GitHub Packages via a Mend app secret
+//
+// Requirements:
+//   - Mend Renovate GitHub App installed for this repository
+//     (https://github.com/apps/renovate)
+//   - Secret GITHUB_PACKAGES_TOKEN (classic PAT with read:packages)
+//     defined for the org or repository in the Mend developer
+//     portal (https://developer.mend.io)
+// ============================================================
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+
+  // Inherit sensible defaults from Renovate's base config
+  "extends": [
+    "config:recommended"
+  ],
+
+  // Run monthly; security updates (vulnerabilityAlerts) ignore the schedule
+  "timezone": "Etc/UTC",
+  "schedule": ["* 0-3 1 * *"],
+
+  // Require manual merging for every Renovate PR
+  "automerge": false,
+
+  // Labels applied to every Renovate PR
+  "labels": ["dependencies", "renovate"],
+
+  // Default project version bump for dependency updates
+  "prBodyNotes": [
+    "### Version bump\n\n+semver: patch"
+  ],
+
+  // Keep the noise manageable
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+
+  // Branch naming convention
+  "branchPrefix": "renovate/",
+
+  // Renovate reads package feeds from .npmrc.
+  // The GitHub App token cannot read GitHub Packages, so the npm feed is
+  // authenticated with a secret stored in the Mend developer portal.
+  // Never put a plain token into this file.
+  "hostRules": [
+    {
+      "description": "Authenticate the GitHub Packages npm feed",
+      "hostType": "npm",
+      "matchHost": "https://npm.pkg.github.com/",
+      "token": "{{ secrets.GITHUB_PACKAGES_TOKEN }}"
+    }
+  ],
+
+  // blueprint:start
+  // The template keeps its workflows disabled (*.yml.disabled); update them anyway.
+  // setup.sh removes this block.
+  "github-actions": {
+    "managerFilePatterns": ["/^\\.github/workflows/.+\\.yml\\.disabled$/"]
+  },
+  // blueprint:end
+
+  // --------------------------------------------------------
+  // Package rules
+  // --------------------------------------------------------
+  "packageRules": [
+    // Raise the minimum of workspace dependencies, keep peer ranges of libraries wide
+    {
+      "description": "Bump npm package versions",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies", "devDependencies"],
+      "rangeStrategy": "bump"
+    },
+
+    // Group all non-major npm updates into one PR
+    {
+      "description": "Group minor and patch npm updates",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "npm-minor-patch"
+    },
+
+    // Angular packages must be updated together. Run `pnpm ng update` on that
+    // branch to apply the migrations.
+    {
+      "description": "Group major Angular updates",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@angular/**", "angular-eslint"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "angular-major"
+    },
+
+    // Angular supports one TypeScript version range per release. Raise this
+    // limit together with Angular (peerDependencies of @angular/compiler-cli).
+    {
+      "description": "Keep TypeScript in the range supported by Angular",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1"
+    },
+
+    // eslint-plugin-oxlint must match the Oxlint version
+    {
+      "description": "Update Oxlint and its ESLint plugin together",
+      "matchPackageNames": ["oxlint", "eslint-plugin-oxlint"],
+      "groupName": "oxlint"
+    },
+
+    // Update the .NET Tools manifest
+    {
+      "description": "Update .NET tools separately",
+      "matchCategories": ["dotnet"],
+      "matchFileNames": ["**/dotnet-tools.json"],
+      "groupName": null,
+      "automerge": false
+    },
+
+    {
+      "description": "Require manual merge for all dependency updates",
+      "matchPackageNames": ["*"],
+      "automerge": false
+    }
+  ],
+
+  // Create security PRs from GitHub Dependabot alerts (requires the alerts to be
+  // enabled and a token that can read them). The nightly workflow additionally
+  // runs pnpm audit for vulnerability detection.
+  "vulnerabilityAlerts": {
+    "labels": ["security"]
+  }
+}
